@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f1f5f4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#12181a" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <!-- use-credentials: without it the browser asks for this file without the lab certificate. -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+    <title>Cat company | Homelab</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="home-link" href="https://home.lab.internal/" aria-label="Homepage, all apps" title="All apps">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+        </a>
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>homelab <strong>cat company</strong></span></a>
+      </header>
+
+      <main>
+        <p class="error" id="page-error" role="alert" hidden></p>
+
+        <section class="card now" aria-labelledby="now-title">
+          <p class="eyebrow" id="tv-state">…</p>
+          <h1 id="now-title" aria-live="polite">Loading…</h1>
+          <p class="muted" id="now-detail"></p>
+          <div class="now-actions">
+            <label class="hours">Back in
+              <select id="hours"></select>
+            </label>
+            <button class="button button-primary" id="leave" type="button">I'm leaving</button>
+            <button class="button" id="back" type="button">I'm back</button>
+          </div>
+        </section>
+
+        <div class="columns">
+          <section class="card">
+            <h2>What to play</h2>
+            <p class="muted">YouTube videos, one after the other at each start. Long ones are best.</p>
+            <ul class="list" id="videos"></ul>
+            <form id="video-form" autocomplete="off">
+              <label>YouTube link <input id="video-link" type="url" required placeholder="https://www.youtube.com/watch?v=…"></label>
+              <label>Name <input id="video-name" maxlength="80" required placeholder="Birds at the feeder"></label>
+              <p class="error" role="alert" hidden></p>
+              <button class="button" type="submit">Add</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2>Every week</h2>
+            <p class="muted">Starts by itself if the TV is off. <span id="time-zone"></span></p>
+            <ul class="list" id="schedules"></ul>
+            <form id="schedule-form" autocomplete="off">
+              <fieldset class="days" id="days"><legend>Days</legend></fieldset>
+              <div class="pair">
+                <label>From <input id="start" type="time" required value="09:00"></label>
+                <label>To <input id="end" type="time" required value="17:00"></label>
+              </div>
+              <p class="error" role="alert" hidden></p>
+              <button class="button" type="submit">Add</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2>Volume and breaks</h2>
+            <form id="settings-form" autocomplete="off">
+              <label>Volume for the cat (0 to 30; the TV goes up to 100)
+                <input id="volume" type="number" min="0" max="30" required></label>
+              <label>Your own volume (set back before the TV goes off; empty: stays low)
+                <input id="normal-volume" type="number" min="0" max="60"></label>
+              <div class="pair">
+                <label>Play, minutes <input id="play-minutes" type="number" min="5" max="240" required></label>
+                <label>Then off, minutes <input id="rest-minutes" type="number" min="0" max="480" required></label>
+              </div>
+              <p class="error" role="alert" hidden></p>
+              <button class="button" type="submit">Save</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2>What happened</h2>
+            <ul class="events" id="events"></ul>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
