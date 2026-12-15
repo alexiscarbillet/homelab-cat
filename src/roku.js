@@ -11,6 +11,8 @@ const KEY_PAUSE_MS = 80;
 // Just switched on, the TV says "PowerOn" but leaves the first keys without an answer (2026-12-15).
 const READY_CHECKS = 8;
 const READY_PAUSE_MS = 2000;
+// Switched on again right after "PowerOff", it hangs for more than a minute (2026-12-15).
+const OFF_PAUSE_MS = 10_000;
 
 export class RokuError extends Error {}
 
@@ -69,7 +71,10 @@ export function createRoku(host, { fetchImpl = fetch, sleep = (ms) => new Promis
       return { reachable: true, on: true, app: xml ? { id, home } : null };
     },
     powerOn: () => press("PowerOn"),
-    powerOff: () => press("PowerOff"),
+    async powerOff() {
+      await press("PowerOff");
+      await sleep(OFF_PAUSE_MS);
+    },
     home: () => press("Home"),
     // Down to 0, once the TV takes keys.
     async silence() {

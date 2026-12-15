@@ -13,6 +13,7 @@ import { YOUTUBE_CHANNEL_ID } from "./roku.js";
 const TICK_MS = 30_000;
 const START_CHECKS = 20; // times 2 s: the TV wakes up
 const CHECK_MS = 2000;
+const ASK_AGAIN = 5; // checks between two "PowerOn": the TV may accept one and do nothing
 const MAX_MISSES = 3; // checks in a row before "somebody else" or "gone" is believed
 const MAX_FAILURES = 3;
 const ENDED_CHECKS = 2; // checks in a row without a picture: the video ended, not a short pause
@@ -120,6 +121,7 @@ export function createCompany({ database, roku, clock = () => new Date(), sleep 
       if (tv.on && tv.app) break;
       if (i >= START_CHECKS) throw new Error("The TV did not switch on.");
       await sleep(CHECK_MS);
+      if (!tv.on && i % ASK_AGAIN === ASK_AGAIN - 1) await roku.powerOn().catch(() => {});
     }
     if (stillWanted()) await roku.silence();
     if (stillWanted()) await roku.raiseVolume(readSettings(database).volume);

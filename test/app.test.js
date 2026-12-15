@@ -37,7 +37,8 @@ function fakeTv({ on = false, volume = 35, app = "home" } = {}) {
       tv.launches += 1;
       tv.commands.push("launch");
     } else {
-      if (key === "PowerOn" && tv.wakes) tv.on = true;
+      if (key === "PowerOn" && tv.ignoresOn > 0) tv.ignoresOn -= 1;
+      else if (key === "PowerOn" && tv.wakes) tv.on = true;
       if (key === "PowerOff") tv.on = false;
       if (key === "Home") tv.app = "home";
       if (key === "VolumeDown") tv.volume = Math.max(0, tv.volume - 1);
@@ -193,6 +194,15 @@ test("waits for a TV that is on but does not take keys yet", async (t) => {
   await app.company.tick();
   assert.deepEqual(tv.commands, ["PowerOn", "launch"]);
   assert.equal(tv.volumeAtLaunch, 8);
+});
+
+test("asks again when the TV accepts \"power on\" and does nothing", async (t) => {
+  const { tv, app, call } = await setup();
+  t.after(() => app.close());
+  tv.ignoresOn = 2;
+  await call("POST", "/api/leave", { hours: 1 });
+  await app.company.tick();
+  assert.deepEqual(tv.commands, ["PowerOn", "PowerOn", "PowerOn", "launch"]);
 });
 
 test("opens the next video when one ends, not during a short stop", async (t) => {
