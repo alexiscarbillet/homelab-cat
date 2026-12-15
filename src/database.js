@@ -69,13 +69,13 @@ export function readSettings(database) {
 
 export function listVideos(database) {
   return database.prepare(`
-    SELECT id, youtube_id AS youtubeId, name, last_played_at AS lastPlayedAt FROM videos ORDER BY created_at, id
+    SELECT id, youtube_id AS youtubeId, name, last_played_at AS lastPlayedAt FROM videos ORDER BY rowid
   `).all().map((row) => ({ ...row }));
 }
 
 export function listSchedules(database) {
   return database.prepare(`
-    SELECT id, days, start_time AS startTime, end_time AS endTime, enabled FROM schedules ORDER BY start_time, created_at
+    SELECT id, days, start_time AS startTime, end_time AS endTime, enabled FROM schedules ORDER BY start_time, rowid
   `).all().map((row) => ({ ...row, days: row.days.split(",").map(Number), enabled: row.enabled === 1 }));
 }
 
