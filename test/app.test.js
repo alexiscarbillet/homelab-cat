@@ -11,7 +11,7 @@ const minutes = (n) => n * 60_000;
 
 // A TV that keeps its power, volume and channel, and the commands it got.
 function fakeTv({ on = false, volume = 35, app = "home" } = {}) {
-  const tv = { on, volume, app, reachable: true, commands: [], loudestAtLaunch: null, wakes: true };
+  const tv = { on, volume, app, reachable: true, commands: [], launches: 0, plays: false, deafFor: 0, wakes: true };
   tv.fetch = async (input) => {
     const { pathname, searchParams } = new URL(input);
     if (!tv.reachable) throw new TypeError("fetch failed");
@@ -21,11 +21,20 @@ function fakeTv({ on = false, volume = 35, app = "home" } = {}) {
         ? '<active-app><app id="562859" type="home">Roku Dynamic Menu</app></active-app>'
         : `<active-app><app id="${tv.app}">Channel</app></active-app>`);
     }
+    if (pathname === "/query/media-player") {
+      return new Response(`<player state="${tv.plays ? "play" : "close"}"><plugin id="${tv.app === "home" ? "native-ui" : tv.app}"/></player>`);
+    }
     const key = pathname.split("/").pop();
+    if (tv.deafFor > 0 && key === "VolumeDown") {
+      tv.deafFor -= 1;
+      throw new DOMException("timeout", "TimeoutError");
+    }
     if (pathname.startsWith("/launch/")) {
       tv.app = key;
       tv.video = searchParams.get("contentID");
       tv.volumeAtLaunch = tv.volume;
+      tv.plays = !tv.slow;
+      tv.launches += 1;
       tv.commands.push("launch");
     } else {
       if (key === "PowerOn" && tv.wakes) tv.on = true;
@@ -174,6 +183,41 @@ test("a schedule starts and stops by itself, only with the TV off, and \"back\" 
   await after(7 * 24 * 60 - 121); // next Tuesday, 10:31
   assert.equal(tv.on, true);
   assert.equal(status().visit.kind, "schedule");
+});
+
+test("waits for a TV that is on but does not take keys yet", async (t) => {
+  const { tv, app, call } = await setup();
+  t.after(() => app.close());
+  tv.deafFor = 3;
+  await call("POST", "/api/leave", { hours: 1 });
+  await app.company.tick();
+  assert.deepEqual(tv.commands, ["PowerOn", "launch"]);
+  assert.equal(tv.volumeAtLaunch, 8);
+});
+
+test("opens the next video when one ends, not during a short stop", async (t) => {
+  const { tv, app, call, after, status } = await setup();
+  t.after(() => app.close());
+  await call("POST", "/api/videos", { link: "https://youtu.be/ABCDEFGHIJK", name: "Fish" });
+  tv.slow = true; // the real one takes about 25 seconds to load a video
+  await call("POST", "/api/leave", { hours: 1 });
+  await app.company.tick();
+  for (let i = 0; i < 4; i += 1) await after(1);
+  assert.equal(tv.launches, 1);
+  tv.plays = true;
+  await after(1);
+  tv.plays = false;
+  await after(1);
+  tv.plays = true;
+  await after(1);
+  tv.plays = false;
+  await after(1);
+  assert.equal(tv.launches, 1);
+  await after(1);
+  assert.equal(tv.launches, 2);
+  assert.equal(tv.video, "ABCDEFGHIJK");
+  assert.equal(status().playing.video, "Fish");
+  assert.equal(tv.volume, 8);
 });
 
 test("a TV that does not wake up: gives up and says so", async (t) => {

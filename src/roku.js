@@ -8,6 +8,9 @@ export const YOUTUBE_CHANNEL_ID = "837";
 // than 100 steps down always end at 0, wherever it was.
 const STEPS_TO_SILENCE = 105;
 const KEY_PAUSE_MS = 80;
+// Just switched on, the TV says "PowerOn" but leaves the first keys without an answer (2026-12-15).
+const READY_CHECKS = 8;
+const READY_PAUSE_MS = 2000;
 
 export class RokuError extends Error {}
 
@@ -28,8 +31,9 @@ export function createRoku(host, { fetchImpl = fetch, sleep = (ms) => new Promis
       response = await fetchImpl(`http://${host}:${ECP_PORT}${path}`, {
         method, redirect: "error", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
       });
-    } catch {
-      throw new RokuError("The TV does not answer.");
+    } catch (error) {
+      const reason = error?.name === "TimeoutError" ? "no answer in time" : "not reachable";
+      throw new RokuError(`The TV did not take "${path.split("?")[0].split("/").pop()}": ${reason}.`);
     }
     if (!response.ok) throw new RokuError(`The TV refused a command (HTTP ${response.status}).`);
     return response.text();
@@ -67,10 +71,32 @@ export function createRoku(host, { fetchImpl = fetch, sleep = (ms) => new Promis
     powerOn: () => press("PowerOn"),
     powerOff: () => press("PowerOff"),
     home: () => press("Home"),
+    // Down to 0, once the TV takes keys.
     async silence() {
+      for (let i = 1; ; i += 1) {
+        await sleep(READY_PAUSE_MS);
+        try {
+          await press("VolumeDown");
+          break;
+        } catch (error) {
+          if (i >= READY_CHECKS) throw error;
+        }
+      }
       await pressMany("VolumeDown", STEPS_TO_SILENCE);
     },
     raiseVolume: (steps) => pressMany("VolumeUp", steps),
+    // Whether YouTube plays (or is paused or loading) something; null when the TV does not say.
+    async youtubePlays() {
+      let xml;
+      try {
+        xml = await send("GET", "/query/media-player");
+      } catch {
+        return null;
+      }
+      const state = /<player\b[^>]*\bstate="([^"]*)"/i.exec(xml)?.[1];
+      const plugin = /<plugin\b[^>]*\bid="([^"]*)"/i.exec(xml)?.[1];
+      return state === undefined ? null : plugin === YOUTUBE_CHANNEL_ID && !["close", "stop", "none"].includes(state);
+    },
     playYoutube: (videoId) => send("POST", `/launch/${YOUTUBE_CHANNEL_ID}?${new URLSearchParams({ contentID: videoId })}`)
   };
 }

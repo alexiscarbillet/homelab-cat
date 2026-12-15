@@ -8,7 +8,8 @@ home, on demand or every week, then switches the TV off again.
 - "I'm leaving", for a number of hours, and "I'm back". Or weekly times, which start by themselves.
 - It plays for some minutes, then the TV is off for some minutes, and again (60 and 60 at first; a
   break of 0 plays without stopping).
-- YouTube videos, one after the other at each start.
+- YouTube videos, one after the other: the next one opens when one ends, and at each start. With
+  autoplay on in the TV's YouTube app, YouTube opens its own choice first: turn it off.
 - The volume is set on the home screen, before the video opens. A Roku TV reports no volume and only
   takes steps, so the app goes down to silence, then up. "Your own volume" is set back the same way
   before the TV goes off.
