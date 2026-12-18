@@ -310,5 +310,8 @@ test("input checks and sign-in", async (t) => {
   assert.equal((await call("PUT", path, { enabled: false })).data.schedules[0].enabled, false);
   assert.equal((await call("DELETE", path)).data.schedules.length, 0);
   assert.equal((await call("PUT", "/api/settings", { volume: 80, normalVolume: null, playMinutes: 60, restMinutes: 60 })).status, 400);
+  // The TV volume to set back is required: without it the TV would stay at the cat's volume.
+  assert.equal((await call("PUT", "/api/settings", { volume: 8, normalVolume: null, playMinutes: 60, restMinutes: 60 })).status, 400);
+  assert.equal((await call("PUT", "/api/settings", { volume: 8, playMinutes: 60, restMinutes: 60 })).status, 400);
   assert.equal((await fetch(`http://127.0.0.1:${app.address().port}/metrics`).then((r) => r.text())).includes("homelab_cat_playing 0"), true);
 });

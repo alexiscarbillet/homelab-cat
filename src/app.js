@@ -300,10 +300,10 @@ export function createApp({
 
     if (method === "PUT" && pathname === "/api/settings") {
       const payload = await readJson(request);
-      const normal = payload.normalVolume ?? null;
+      // Required: the TV reports no volume, so this is the level set back after the cat.
       database.prepare("UPDATE settings SET volume = ?, normal_volume = ?, play_minutes = ?, rest_minutes = ?").run(
         integer(payload.volume, { field: "The volume for the cat", min: 0, max: 30 }),
-        normal === null ? null : integer(normal, { field: "Your own volume", min: 0, max: 60 }),
+        integer(payload.normalVolume, { field: "Your TV volume", min: 0, max: 60 }),
         integer(payload.playMinutes, { field: "The playing time", min: 5, max: 240 }),
         integer(payload.restMinutes, { field: "The break", min: 0, max: 480 })
       );

@@ -24,6 +24,9 @@
 
       <main>
         <p class="error" id="page-error" role="alert" hidden></p>
+        <!-- The TV cannot tell its volume, so the level to set back has to be written down once. -->
+        <p class="error" id="volume-warning" hidden>Your TV volume is not set (Volume and breaks, below):
+          after the cat, the TV stays at the cat's volume.</p>
 
         <section class="card now" aria-labelledby="now-title">
           <p class="eyebrow" id="tv-state">…</p>
@@ -71,8 +74,9 @@
             <form id="settings-form" autocomplete="off">
               <label>Volume for the cat (0 to 30; the TV goes up to 100)
                 <input id="volume" type="number" min="0" max="30" required></label>
-              <label>Your own volume (set back before the TV goes off; empty: stays low)
-                <input id="normal-volume" type="number" min="0" max="60"></label>
+              <label>Your TV volume, the level you watch at (0 to 60; set back before the TV goes off,
+                because the TV cannot tell the app what it was)
+                <input id="normal-volume" type="number" min="0" max="60" required></label>
               <div class="pair">
                 <label>Play, minutes <input id="play-minutes" type="number" min="5" max="240" required></label>
                 <label>Then off, minutes <input id="rest-minutes" type="number" min="0" max="480" required></label>

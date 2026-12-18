@@ -65,7 +65,9 @@ is on. Run one copy only.
 - `GET /api/cat`: everything on the page: status, settings, videos, schedules, last events. Every
   other call answers the same.
 - `POST /api/leave` (`{ "hours": 8 }`, 1 to 14) and `POST /api/back` (`{}`).
-- `PUT /api/settings` (`{ volume, normalVolume, playMinutes, restMinutes }`).
+- `PUT /api/settings` (`{ volume, normalVolume, playMinutes, restMinutes }`). `normalVolume` is
+  required: the TV reports no volume, so it is the level set back before the TV goes off
+  ("I'm back", a break, the end of a visit). The page warns while it is not set.
 - `POST /api/videos` (`{ link, name }`) and `DELETE /api/videos/:id`.
 - `POST /api/schedules` (`{ days: [1, 2], startTime: "09:00", endTime: "17:00" }`, 1 is Monday),
   `PUT /api/schedules/:id` (`{ enabled }`) and `DELETE /api/schedules/:id`.

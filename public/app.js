@@ -92,6 +92,7 @@ function render(data, { settings = false } = {}) {
   }));
   if (!events.length) $("events").append(make("li", "events-none", "Nothing yet."));
 
+  $("volume-warning").hidden = data.settings.normalVolume !== null;
   if (settings) {
     $("volume").value = data.settings.volume;
     $("normal-volume").value = data.settings.normalVolume ?? "";
